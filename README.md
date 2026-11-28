@@ -138,12 +138,10 @@ uses these libraries, each under its own license:
 | [arduinoWebSockets](https://github.com/Links2004/arduinoWebSockets) | LGPL-2.1 | the gateway's server link |
 | [ESP8266 and ESP32 OLED driver for SSD1306 displays](https://github.com/ThingPulse/esp8266-oled-ssd1306) | MIT | the Heltec board's screen |
 
-*ESP32* and *Espressif* are trademarks of Espressif Systems. *Heltec* and
-*WiFi LoRa 32* name hardware by Heltec Automation. *LoRa* is a trademark of
-Semtech Corporation, and *LoRaWAN* of the LoRa Alliance. *Bluetooth* is a
-trademark of Bluetooth SIG, Inc. *PlatformIO* is a trademark of its
-respective owner. This project is not affiliated with, endorsed by, or
-sponsored by any of them.
+Espressif's logos are trademarks of Espressif Systems (Shanghai) Co., Ltd.
+*LoRa* is a mark of Semtech Corporation. Other product and company names are
+the property of their respective owners. This project is not affiliated with,
+endorsed by, or sponsored by any of them.
 
 ---
 
