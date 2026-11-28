@@ -121,3 +121,30 @@ What the firmware, the boards and the manifest do is specified in `openspec/spec
   [issue](https://github.com/Neural-Dataworks/ndw-iot-firmware/issues);
   see [SECURITY.md](SECURITY.md) for vulnerabilities and
   [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+
+## Third-party software and trademarks
+
+The firmware is built with PlatformIO on the Arduino core for the ESP32, and
+uses these libraries, each under its own license:
+
+| Component | License | Used for |
+|---|---|---|
+| [PlatformIO Core](https://github.com/platformio/platformio-core) and [platform-espressif32](https://github.com/platformio/platform-espressif32) | Apache-2.0 | the build toolchain, pinned in `requirements.txt` and `platformio.ini` |
+| [Arduino core for the ESP32](https://github.com/espressif/arduino-esp32) | LGPL-2.1 | the framework every board builds on |
+| [ESP-IDF](https://github.com/espressif/esp-idf) | Apache-2.0 | the SDK underneath the Arduino core (timers, NVS, FreeRTOS headers) |
+| [RadioLib](https://github.com/jgromes/RadioLib) | MIT | the SX1262 radio driver and its cryptography helpers |
+| [ArduinoJson](https://github.com/bblanchon/ArduinoJson) | MIT | JSON handling |
+| [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) | Apache-2.0 | Bluetooth LE |
+| [arduinoWebSockets](https://github.com/Links2004/arduinoWebSockets) | LGPL-2.1 | the gateway's server link |
+| [ESP8266 and ESP32 OLED driver for SSD1306 displays](https://github.com/ThingPulse/esp8266-oled-ssd1306) | MIT | the Heltec board's screen |
+
+*ESP32* and *Espressif* are trademarks of Espressif Systems. *Heltec* and
+*WiFi LoRa 32* name hardware by Heltec Automation. *LoRa* is a trademark of
+Semtech Corporation, and *LoRaWAN* of the LoRa Alliance. *Bluetooth* is a
+trademark of Bluetooth SIG, Inc. *PlatformIO* is a trademark of its
+respective owner. This project is not affiliated with, endorsed by, or
+sponsored by any of them.
+
+---
+
+<sub>Crafted with care by [ndw.ai](https://ndw.ai/)</sub>
