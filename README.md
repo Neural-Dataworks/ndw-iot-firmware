@@ -22,9 +22,11 @@ from this repository to your board over USB, and then programs it.
    image, so what ties a board to your setup (Wi-Fi, server, trust file and
    token for a gateway; keys for a meter fleet) is written over USB after
    flashing, from the same site.
-4. **Try the simulation.** The meter fleet images simulate water, electricity
-   and gas meters, so you need no real meters or sensors to see traffic reach
-   MeterFax. You still need a board to run them on.
+4. **Try the simulation.** Flash the NDW LoRaWAN meter fleet onto a Heltec
+   WiFi LoRa 32 V3, as the flasher describes, or the NDW BLE meter fleet onto
+   an ESP32-C3 with an NDW BLE Gateway nearby. The fleet simulates water,
+   electricity and gas meters, so you need no real meters or sensors. You do
+   need a board to run it on.
 
 ## NDW BLE Gateway
 
@@ -59,7 +61,7 @@ The board connects to your Wi-Fi, asks the server where to connect, and
 opens the Basics Station link. From then on it forwards each join request and
 data frame it hears from a nearby NDW BLE meter fleet up to the server, and
 advertises the downlinks it receives back to the meters. It reports every
-frame as US915 channel 8, DR3, so the server must run the US915 region.
+frame as US915 channel 8, DR3, so the server's region must accept US915 channel 8, DR3.
 
 ## Devices
 
@@ -88,7 +90,7 @@ radio. Build: `builds/ndw/espressif/esp32/c3/bl/lorawan-fleet`.
 Flash it from [flash.meterfax.com](https://flash.meterfax.com/), then program
 the fleet's keys over USB from the same site.
 
-### NDW BLE Gateway
+### NDW BLE Gateway image
 
 The gateway described [above](#ndw-ble-gateway). Build:
 `builds/ndw/espressif/esp32/c3/bl/lorawan-gateway`.
@@ -147,18 +149,19 @@ regulator and the settings.
 
 What the firmware does with those states:
 
-| Image | Reporting | Sleep | Transmit setting | Stays on |
+| Image | Reporting | Sleep calls | Transmit setting | Stays on |
 |---|---|---|---|---|
-| NDW BLE meter fleet | Each simulated meter reports every 900 s by default, from 60 to 86400 s | None: the code never deep-sleeps or light-sleeps | BLE `ESP_PWR_LVL_P9`; advertises each uplink for 300 ms at a 20 ms interval | BLE scanning during receive windows only |
-| NDW BLE Gateway | Forwards what it hears | None | BLE `ESP_PWR_LVL_P9` | Wi-Fi station and a BLE scan of 60 ms in every 80 ms |
-| NDW LoRaWAN meter fleet | Same schedule as the BLE fleet | None | LoRa +14 dBm | The OLED, redrawn every second |
-| NDW LoRaWAN Gateway | Forwards what it hears | None | LoRa +14 dBm | Wi-Fi station, the LoRa receiver listening, and the OLED |
+| NDW BLE meter fleet | Each simulated meter reports every 900 s by default, from 60 to 86400 s | None in the firmware | BLE `ESP_PWR_LVL_P9`; advertises each uplink for 300 ms at a 20 ms interval | BLE scanning during receive windows only |
+| NDW BLE Gateway | Forwards what it hears | None in the firmware | BLE `ESP_PWR_LVL_P9` | Wi-Fi station and a BLE scan of 60 ms in every 80 ms |
+| NDW LoRaWAN meter fleet | Same schedule as the BLE fleet | None in the firmware | LoRa +14 dBm, a bench setting | The OLED, redrawn every second |
+| NDW LoRaWAN Gateway | Forwards what it hears | None in the firmware | LoRa +14 dBm, a bench setting | Wi-Fi station, the LoRa receiver listening, and the OLED |
 
-Because no image sleeps between reports, the deep-sleep figures above are
-what the chips can do, not what these images do today. The ESP32-C3
+Because no image deep-sleeps or light-sleeps between reports, the
+deep-sleep figures above are what the chips can do, not what these images do
+today. The ESP32-C3
 datasheet gives no Bluetooth LE current, so none is listed.
 
-### Build on it
+## Build on it
 
 The source is in `src/`, and `pio run` in a board's folder under
 `src/boards/` builds it. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
