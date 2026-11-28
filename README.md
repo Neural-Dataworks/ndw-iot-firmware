@@ -1,11 +1,17 @@
 # ndw-iot-firmware
 
-Firmware images for NDW hardware, and the manifest the flasher reads to
-decide what it can flash onto the board in front of you.
+[flash.meterfax.com](https://flash.meterfax.com/) is the place to flash NDW
+hardware and to simulate LoRaWAN devices. It flashes real boards, and through
+its soft-devices simulator (https://simulator.meterfax.com, which only
+flash.meterfax.com may call) it also runs LoRaWAN routers and meters made in
+software. Those join and report through ChirpStack the same way a flashed fleet
+does.
 
-The flasher at [flash.meterfax.com](https://flash.meterfax.com/) fetches `manifest.json` from
-this repo on every visit to its flash page, then downloads the binaries a
-chosen build names. Both come from `raw.githubusercontent.com`.
+This repository holds the firmware images for NDW hardware, and the manifest
+flash.meterfax.com reads to decide what it can flash onto the board in front of
+you. It fetches `manifest.json` from here on every visit to its flash page,
+then downloads the binaries a chosen build names. Both come from
+`raw.githubusercontent.com`.
 
 ## Why this repository is public
 
