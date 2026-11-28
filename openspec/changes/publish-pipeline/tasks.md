@@ -5,4 +5,4 @@
 
 ## 2. Separate builds branch (decide first)
 - [ ] 2.1 Decide with the owner whether a `builds` branch is wanted
-- [ ] 2.2 If yes: change the flasher's manifest URL and iot.ndw.ai first, then publish there
+- [ ] 2.2 If yes: change the flasher's manifest URL (https://flash.meterfax.com/) first, then publish there
