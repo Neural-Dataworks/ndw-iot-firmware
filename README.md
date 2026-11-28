@@ -7,6 +7,162 @@ The flasher at [flash.meterfax.com](https://flash.meterfax.com/) fetches `manife
 this repo on every visit to its flash page, then downloads the binaries a
 chosen build names. Both come from `raw.githubusercontent.com`.
 
+## Get started
+
+You do not need to compile anything. The flasher writes a ready-made image
+from this repository to your board over USB, and then programs it.
+
+1. **Pick a supported board.** An ESP32-C3 with 4MB of flash for the BLE
+   builds, or a Heltec WiFi LoRa 32 V3 for the LoRa builds. The
+   [Devices](#devices) section lists which board each image fits.
+2. **Open [flash.meterfax.com](https://flash.meterfax.com/)** in Chrome, Edge
+   or Opera on a desktop. The page needs nothing to install and no account.
+   Connect the board over USB and flash the image you chose.
+3. **Program it for MeterFax.** Nothing about a device is compiled into an
+   image, so what ties a board to your setup (Wi-Fi, server, trust file and
+   token for a gateway; keys for a meter fleet) is written over USB after
+   flashing, from the same site.
+4. **Try the simulation.** The meter fleet images simulate water, electricity
+   and gas meters, so you need no real meters or sensors to see traffic reach
+   MeterFax. You still need a board to run them on.
+
+## NDW BLE Gateway
+
+The NDW BLE Gateway is a LoRaWAN gateway whose radio is Bluetooth LE. It
+hears the frames that the NDW BLE meter fleet advertises, forwards them to
+MeterFax over Wi-Fi as a LoRa Basics Station, and advertises the network's
+downlinks back into the meters' receive windows. It is built for an ESP32-C3.
+It listens for NDW's own frames (BLE 5 extended advertisements); it is not a
+general scanner for other Bluetooth devices.
+
+**What you need**
+
+- Any ESP32-C3 board with 4MB of flash. The build uses no pins, so a
+  SuperMini, a DevKitM or a XIAO class board fits.
+- A USB cable and a desktop browser that can reach
+  [flash.meterfax.com](https://flash.meterfax.com/) (Chrome, Edge or Opera).
+- A Wi-Fi network the board can join, and the server, trust file and token
+  for your MeterFax gateway.
+- One or more [NDW BLE meter fleet](#ndw-ble-meter-fleet) boards nearby, to
+  give it something to hear.
+
+**Flash it**
+
+1. Connect the board over USB and open [flash.meterfax.com](https://flash.meterfax.com/).
+2. Choose **NDW BLE Gateway · ESP32-C3** and flash it.
+3. Program its Wi-Fi, server, trust file and token over USB from the same
+   site. The Program tab can list the Wi-Fi networks the board sees.
+
+**After it joins**
+
+The board connects to your Wi-Fi, asks the server where to connect, and
+opens the Basics Station link. From then on it forwards each join request and
+data frame it hears from a nearby NDW BLE meter fleet up to the server, and
+advertises the downlinks it receives back to the meters. It reports every
+frame as US915 channel 8, DR3, so the server must run the US915 region.
+
+## Devices
+
+Four firmware images are published. Each is one image for every board of its
+kind: keys, Wi-Fi settings and tokens are written after flashing, never
+compiled in. The meters are simulated, so these images read no external
+sensors.
+
+| Image | Board | Radio | Role | Revision |
+|---|---|---|---|---|
+| NDW BLE meter fleet | ESP32-C3 (4MB flash) | Bluetooth LE | Simulated meters | 0.1.1 |
+| NDW BLE Gateway | ESP32-C3 (4MB flash) | Bluetooth LE, Wi-Fi | Gateway | 0.1.1 |
+| NDW LoRaWAN meter fleet | Heltec WiFi LoRa 32 V3 | LoRa (SX1262) | Simulated meters | 0.6.1 |
+| NDW LoRaWAN Gateway | Heltec WiFi LoRa 32 V3 | LoRa (SX1262), Wi-Fi | Gateway | 0.2.1 |
+
+The revision is the `revision` in each `build.json`, and is what the board
+reports.
+
+### NDW BLE meter fleet
+
+Up to 200 simulated water, electricity and gas meters on one ESP32-C3. Each is
+a LoRaWAN Class A device that joins by OTAA, and its frames go over Bluetooth
+to an NDW BLE Gateway nearby. It is the LoRaWAN meter fleet with BLE as its
+radio. Build: `builds/ndw/espressif/esp32/c3/bl/lorawan-fleet`.
+
+Flash it from [flash.meterfax.com](https://flash.meterfax.com/), then program
+the fleet's keys over USB from the same site.
+
+### NDW BLE Gateway
+
+The gateway described [above](#ndw-ble-gateway). Build:
+`builds/ndw/espressif/esp32/c3/bl/lorawan-gateway`.
+
+### NDW LoRaWAN meter fleet
+
+Up to 200 simulated LoRaWAN water, electricity and gas meters on one radio,
+with household daily patterns and random stretches of high consumption. It
+can be kept to one channel for an NDW LoRaWAN Gateway. It runs on the Heltec
+WiFi LoRa 32 V3 only, because its pins are that board's: the SX1262 radio,
+the OLED screen, and the battery reading. The flasher offers it to any
+ESP32-S3, so check your board first. Build:
+`builds/ndw/heltec/wifi-lora-32-v3/lora/probe`.
+
+Flash it from [flash.meterfax.com](https://flash.meterfax.com/), then program
+the fleet over USB from its Program tab. The flasher can export the simulated
+meters as a CSV that imports into MeterFax.
+
+### NDW LoRaWAN Gateway
+
+A single-channel LoRaWAN gateway that connects to MeterFax over Wi-Fi as a
+LoRa Basics Station. It listens on US915 channel 8 (903.9 MHz, SF7), the
+channel the LoRaWAN meter fleet keeps to when set for it, and shows its link
+state and frame counts on the board's OLED. Heltec WiFi LoRa 32 V3 only.
+Build: `builds/ndw/heltec/wifi-lora-32-v3/lora/gateway`.
+
+Flash it from [flash.meterfax.com](https://flash.meterfax.com/), then program
+its Wi-Fi, server, trust file and token over USB.
+
+### Protocols
+
+| Image | Radio link | Between board and cloud |
+|---|---|---|
+| NDW BLE meter fleet | LoRaWAN 1.0.3 Class A, OTAA, with frames carried in BLE 5 extended advertisements (non-connectable, non-scannable) | Through an NDW BLE Gateway |
+| NDW BLE Gateway | Hears and sends those BLE advertisements; reports each frame as US915 channel 8, DR3 | Wi-Fi, then a LoRa Basics Station link: a secure WebSocket carrying JSON messages, found through the server's `/router-info` |
+| NDW LoRaWAN meter fleet | LoRaWAN 1.0.3 Class A, OTAA, US915 over LoRa | Through a LoRaWAN gateway; the NDW LoRaWAN Gateway hears one channel, so the fleet can be kept to it |
+| NDW LoRaWAN Gateway | LoRa, US915 channel 8 (903.9 MHz, SF7), one channel | Wi-Fi, then the same LoRa Basics Station link |
+
+There is no BLE pairing: the BLE builds never connect, bond or use GATT.
+Meters and gateways simply advertise and scan, and the LoRaWAN encryption
+and integrity check stay end to end between a meter and the network server,
+so the gateway holds no meter keys. A board is programmed over USB with one
+JSON command per line. The code uses no MQTT.
+
+### Power
+
+The chip-level figures below come from the vendors' datasheets. They are not
+measured board consumption: real battery life depends on the board, its
+regulator and the settings.
+
+| Chip, on | Deep-sleep | TX | RX | Datasheet |
+|---|---|---|---|---|
+| ESP32-C3, the BLE builds | 5 µA (RTC timer and RTC memory) | Wi-Fi 335 mA peak (802.11b, 1 Mbps, @21 dBm) | Wi-Fi 84 mA (802.11b/g/n, HT20) | [ESP32-C3 Series Datasheet v2.5](https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf), Tables 5-7 and 5-9 |
+| ESP32-S3, the Heltec boards | 7 µA (RTC memory powered, RTC peripherals off) | Wi-Fi 340 mA peak (802.11b, 1 Mbps, @21 dBm) | Wi-Fi 88 mA (802.11b/g/n, HT20) | [ESP32-S3 Series Datasheet v2.2](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf), Tables 5-7 and 5-10 |
+| SX1262 LoRa radio, on the Heltec boards | 600 nA (sleep, configuration retained) | 45 mA at +14 dBm | 4.6 mA (LoRa 125 kHz, DC-DC) | [SX1261/2 Data Sheet Rev. 1.1](https://datasheet.chipsmall.com/SX1262IMLTRT/249951.pdf) (a distributor's copy), Tables 3-5 and 3-6 |
+
+What the firmware does with those states:
+
+| Image | Reporting | Sleep | Transmit setting | Stays on |
+|---|---|---|---|---|
+| NDW BLE meter fleet | Each simulated meter reports every 900 s by default, from 60 to 86400 s | None: the code never deep-sleeps or light-sleeps | BLE `ESP_PWR_LVL_P9`; advertises each uplink for 300 ms at a 20 ms interval | BLE scanning during receive windows only |
+| NDW BLE Gateway | Forwards what it hears | None | BLE `ESP_PWR_LVL_P9` | Wi-Fi station and a BLE scan of 60 ms in every 80 ms |
+| NDW LoRaWAN meter fleet | Same schedule as the BLE fleet | None | LoRa +14 dBm | The OLED, redrawn every second |
+| NDW LoRaWAN Gateway | Forwards what it hears | None | LoRa +14 dBm | Wi-Fi station, the LoRa receiver listening, and the OLED |
+
+Because no image sleeps between reports, the deep-sleep figures above are
+what the chips can do, not what these images do today. The ESP32-C3
+datasheet gives no Bluetooth LE current, so none is listed.
+
+### Build on it
+
+The source is in `src/`, and `pio run` in a board's folder under
+`src/boards/` builds it. See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+
 ## Why this repository is public
 
 Because a browser has to be able to read it.
