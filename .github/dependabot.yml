@@ -1,0 +1,27 @@
+# Updates arrive as pull requests into `dev`, the integration branch, and go
+# through the same CI as any other change. Actions are pinned by commit SHA;
+# Dependabot rewrites the SHA and the version comment together. The pip
+# requirements pin the PlatformIO toolchain on purpose (an unrelated push must
+# not turn into a different binary), so a bump is a reviewed change, and a
+# built image has to be re-verified on a board before it is published.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: pip
+    directories:
+      - /src/host-tests
+      - /src/boards/esp32-c3/ble-fleet
+      - /src/boards/esp32-c3/ble-gateway
+      - /src/boards/heltec-wifi-lora-32-v3/lora-fleet
+      - /src/boards/heltec-wifi-lora-32-v3/lora-gateway
+    target-branch: dev
+    schedule:
+      interval: weekly

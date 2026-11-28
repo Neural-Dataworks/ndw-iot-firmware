@@ -1,0 +1,29 @@
+name: Bug report
+description: A firmware image misbehaves, or the manifest is wrong.
+labels: [bug]
+body:
+  - type: input
+    id: image
+    attributes:
+      label: Image and revision
+      description: The build `kind` and revision, for example `ndw/heltec/wifi-lora-32-v3/lora/probe` 0.6.1.
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board
+      description: The board and chip the image was flashed onto.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Steps, serial console output, and anything particular about your setup. Do not paste keys or credentials.

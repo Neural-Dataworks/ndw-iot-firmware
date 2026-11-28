@@ -1,0 +1,10 @@
+name: Request a feature or a board
+description: Ask for new firmware behavior or support for another board.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you need, and why
+    validations:
+      required: true
