@@ -6,7 +6,7 @@ CI commits to `main` four "Publish ..." commits a run, in racing jobs. One lost 
 - Optionally publish to a separate `builds` branch instead of `main`.
 
 ## Scope
-In: `.github/workflows/build.yml` and `scripts/build-manifest.py`. Not parked, but the second option is blocked on other repos: the flasher's manifest URL and iot.ndw.ai (meterfax-flash, the console) must change first, in rollout order, a service that is asked for something new shipping before the one that asks.
+In: `.github/workflows/build.yml` and `scripts/build-manifest.py`. Not parked, but the second option is blocked on other repos: the flasher's manifest URL (meterfax-flash, at https://flash.meterfax.com/) must change first, in rollout order, a service that is asked for something new shipping before the one that asks.
 
 ## Capabilities
 Modified: `firmware-publishing`.

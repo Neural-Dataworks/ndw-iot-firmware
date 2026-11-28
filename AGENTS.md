@@ -17,7 +17,7 @@ NDW's open-source meter firmware and the manifest the flasher reads. A public re
 - Validate with `npx -y @fission-ai/openspec@^2 validate --all --strict`. Follow `openspec/config.yaml` (scenario and proof-note format).
 
 ## Releases
-- CI publishes each board by committing its binaries, `build.json` and `manifest.json` straight to `main`, one commit per board, in parallel jobs. After a push, `main` moves on by several commits: `git pull --rebase` before the next push, and where `builds/**` or `manifest.json` conflict, regenerate with `python3 scripts/build-manifest.py`. The flasher and iot.ndw.ai read `manifest.json` from `main`.
+- CI publishes each board by committing its binaries, `build.json` and `manifest.json` straight to `main`, one commit per board, in parallel jobs. After a push, `main` moves on by several commits: `git pull --rebase` before the next push, and where `builds/**` or `manifest.json` conflict, regenerate with `python3 scripts/build-manifest.py`. The flasher at https://flash.meterfax.com/ reads `manifest.json` from `main`.
 - Bump the board's `build.json` revision on every change, so each version is unique.
 
 ## BLE (NimBLE)

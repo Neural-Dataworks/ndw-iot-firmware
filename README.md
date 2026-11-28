@@ -1,9 +1,9 @@
 # ndw-iot-firmware
 
-Firmware images for NDW hardware, and the manifest the console reads to
+Firmware images for NDW hardware, and the manifest the flasher reads to
 decide what it can flash onto the board in front of you.
 
-The console at [iot.ndw.ai](https://iot.ndw.ai) fetches `manifest.json` from
+The flasher at [flash.meterfax.com](https://flash.meterfax.com/) fetches `manifest.json` from
 this repo on every visit to its flash page, then downloads the binaries a
 chosen build names. Both come from `raw.githubusercontent.com`.
 
@@ -13,7 +13,7 @@ Because a browser has to be able to read it.
 
 GitHub release assets and Actions artifacts both look like the natural home
 for build output, and neither works here: their download responses carry no
-`Access-Control-Allow-Origin` header, so a `fetch()` from `iot.ndw.ai` is
+`Access-Control-Allow-Origin` header, so a `fetch()` from `https://flash.meterfax.com` is
 blocked before it starts. `raw.githubusercontent.com` returns `*`, which is
 what makes this arrangement work at all.
 
@@ -34,7 +34,7 @@ builds/ndw/<vendor>/<family>/<variant>/<radio>/<role>/
 
 So `builds/ndw/espressif/esp32/c3/bl/lorawan-gateway/` is the NDW BLE Gateway
 for the ESP32-C3. That path is also the build's `kind`, which is what the
-manifest publishes and the console fetches against — the two cannot drift,
+manifest publishes and the flasher fetches against — the two cannot drift,
 because `scripts/build-manifest.py` refuses a `build.json` whose `kind`
 disagrees with where it sits.
 
