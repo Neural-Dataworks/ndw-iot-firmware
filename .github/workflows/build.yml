@@ -31,9 +31,9 @@ on:
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
+# Read-only by default; the one job that publishes asks for more below.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 # Publishing runs commit to main, so two overlapping ones would race on the
 # same ref. Serialised per branch — and deliberately without
@@ -54,8 +54,8 @@ jobs:
   test-native:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
       - name: Test
@@ -72,6 +72,9 @@ jobs:
   build-platformio:
     needs: test-native
     runs-on: ubuntu-latest
+    # Publishing commits to main and tags the result.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -94,7 +97,7 @@ jobs:
             artifact: ble-fleet
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Work out the version
         id: version
@@ -118,12 +121,12 @@ jobs:
           echo "NDW_VERSION=${version}" >> "$GITHUB_ENV"
           echo "Building ${{ matrix.build }} as ${version}"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
       - name: Cache PlatformIO's platforms and libraries
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.platformio
           key: pio-${{ hashFiles(format('src/{0}/platformio.ini', matrix.project)) }}
@@ -214,7 +217,7 @@ jobs:
         run: python3 scripts/build-manifest.py
 
       - name: Attach the build to this run
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           # One name a row: upload-artifact refuses a name already taken in the run.
           name: ${{ matrix.artifact }}-${{ steps.version.outputs.version }}
@@ -250,6 +253,47 @@ jobs:
             git commit --amend --no-edit
           fi
           git push
+
+      # One annotated tag and one GitHub Release per image revision:
+      # `<kind>/v<revision>`, for example
+      # `ndw/heltec/wifi-lora-32-v3/lora/probe/v0.6.1`. Created once, when the
+      # revision is first published from main. A revision whose tag exists is
+      # left alone, because a released version must not change; bump the
+      # revision in build.json to ship different binaries.
+      - name: Tag and release
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD: ${{ matrix.build }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="${BUILD}/v${VERSION}"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/${tag}" > /dev/null; then
+            git config user.name  'github-actions[bot]'
+            git config user.email 'github-actions[bot]@users.noreply.github.com'
+            git tag -a "${tag}" -m "${BUILD} ${VERSION}" HEAD
+            git push origin "refs/tags/${tag}"
+          fi
+          # Checked apart from the tag, so a rerun after a failed release
+          # creation completes it instead of reporting "already released".
+          if gh release view "${tag}" > /dev/null 2>&1; then
+            echo "${tag} already released"
+            exit 0
+          fi
+          python3 - > "${RUNNER_TEMP}/notes.md" <<'PY'
+          import json, os
+          build = os.environ["BUILD"]
+          entry = next(b for b in json.load(open("manifest.json"))["builds"] if b["kind"] == build)
+          print(f"`{entry['name']}`, revision {entry['revision']}.")
+          print()
+          print("Image parts (SHA-256):")
+          for part in entry["parts"]:
+              print(f"- `{part['path'].rsplit('/', 1)[-1]}` at {part['address']:#x}: `{part['sha256']}`")
+          print()
+          print("The flasher reads `manifest.json` from `main`; the tag marks the commit of `main` that was current when the revision was tagged.")
+          PY
+          gh release create "${tag}" --verify-tag --title "${BUILD} ${VERSION}" --notes-file "${RUNNER_TEMP}/notes.md"
 
       - name: Say what was built
         if: steps.version.outputs.publish != 'true'
