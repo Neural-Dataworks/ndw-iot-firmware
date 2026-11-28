@@ -11,6 +11,8 @@ date because one change often moves several images. Dates are ISO 8601.
 
 ### Added
 
+- README: a get-started path, the NDW BLE Gateway, each device image with its
+  board, revision and protocols, and a chip-level power comparison.
 - Community health files, a changelog, dependabot configuration, and a CI step
   that tags each image revision (`<kind>/v<revision>`) that has no tag yet and
   creates a GitHub Release for it. Revisions published before this change are
